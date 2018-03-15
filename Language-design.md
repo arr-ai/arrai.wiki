@@ -47,7 +47,7 @@ Arrai is a data transformation language based on a very simple type system.
 Hang on, didn't I say there was no Booleans or null? That's right. `false` and
 `true` are nothing more than aliases for `{| |}` and `{| { } |}`, respectively.
 `null` exists for JSON compatibility, and is frankly a bit of a hack, since it
-doesn't behave the way nulls are traditionally expected to behave.
+doesn't behave the way nulls are traditionally expected to behave. Moreover, `{| {| |} |}` was a somewhat arbitrary value, and was chosen merely because it is the simplest value after `{| |}` and `{| {} |}` that does not represent a JSON value.
 
 ## Special tuples
 
