@@ -1,0 +1,104 @@
+## Arrai language design notes
+
+Arrai is a data transformation language based on a very simple type system.
+
+### Type system
+
+- A **value** is one of the following:
+    - A **number** is any element of the set of complex numbers, ℂ.
+    - A **tuple** is a partial function from zero or more names to values.
+        - Informally, a tuple is a name-to-value dictionary, aka map.
+    - A **set** is a predicate over values.
+        - Informally, a set represents the commonsense notion of a set of
+          values, and thus determines, for any value, whether it is a member of
+          the set or not.
+
+(In case you were wondering, there are no:
+
+- structs, classes, objects
+- pointers, references, handles
+- methods, functions, lambdas
+- Booleans, strings, arrays
+- null, void, nil, None)
+
+#### Examples
+
+- Numbers:
+    - `0`, `1`, `2`, `3`, `-100`
+    - `1.1`, `1.23e9`, `-3.14159`
+    - `1i`, `4+5i`, `-3-4e9i`
+    - `'A'` (= 65), `'😀'` (= 128512)
+
+- Tuples:
+    - The empty tuple: `{ }`, `null`
+    - Single item: `{ a: 42 }`
+    - Complex: `{ a: 42, b: 56 }`
+    - Weird names: `{ "size-limit": 42 }`
+    - Nested: `{ a: { q: 1 }, b: { r: 2, s: 3 } }`
+
+- Sets:
+    - The empty set: `{| |}`, `false`
+    - The set containing the empty tuple: `{| { } |}`, `true`
+    - The set containing the empty set: `{| {| |} |}`, `null`
+    - Simple sets: `{| 1, 2, 3, { a: 4 } |}` = `{| 3, { a: 4 }, 1, 2 |}`
+    - Nested sets: `{| {| 1, 2, 4, 8 |}, {| 0, 2, {| 4, 6 |} |} |}`
+    - Compound sets: `{| 1, { a: {| 2, 3 |}, b: 42 } |}`
+
+Hang on, didn't I say there was no Booleans or null? That's right. `false` and
+`true` are nothing more than aliases for `{| |}` and `{| { } |}`, respectively.
+`null` exists for JSON compatibility, and is frankly a bit of a hack, since it
+doesn't behave the way nulls are traditionally expected to behave.
+
+## Special tuples
+
+Tuples are tuples. There are no special kinds of tuples. However, there are
+certain tuples that behave very much like types found in other languages and
+have corresponding syntactic sugar to make Arrai feel a bit more like home:
+
+- XML: `{xml: ["h1", { width: 100 }, "Hello world!"] }`
+    - Sugar: `<h1 width=100>Hello world!</h1>`
+
+### Built-in sets
+
+Several sets are defined by the language:
+
+- `value`, `number`, `tuple`, `set`: The sets of all values, numbers, tuples
+  and sets, respectively.
+- `(int|uint)\d*`, `real`, `imag`, `float(32|64)`: Various number sets
+- `array`: The set of all array-like sets (see *Special sets*, below)
+- `string`: The set of all string-like sets (see *Special sets*, below)
+
+### Special sets
+
+Like tuples, sets are sets, and there are no special kinds of sets. However,
+here too we have sets that feel like types from other languages:
+
+- Relations (tables): `{| {a:1, b:2}, {a:3, b:4} |}`
+    - Sugar: `[|a,b| |1,2| |3,4|]`
+
+- Arrays: `[|@,@item| |0,42| |2,100| |1,56|]`
+    - Sugar: `[42, 56, 100]`
+
+- Strings: `[|@,@char| |0,72| |1,101| |2,108| |3,108| |4,111| |5,33| ]`
+    - Sugar: `"Hello!"`
+
+- Functions: `[|@,@out| |2,4| |3,9| |4,16|]`
+    - Sugar: `\x<:{|2,3,4|} x^2` (more on this syntax later…)
+    - Usage: `let f = \x<:{|2,3,4|} x^2; f(3)  // evaluates to 9`
+    - In fact, any binary relation with an `@` attribute can be called as a
+      function and will return the matching value from the other attribute.
+        - Including arrays and strings:
+            - `[1, 1, 2, 3, 5, 8](4)` = `5`
+            - `"WORLD"(2)` = `82` ('R')
+
+### Expressions
+
+TODO
+
+### Let bindings
+
+TODO
+
+### Operator overloading
+
+TODO
