@@ -30,7 +30,7 @@ Arrai is a data transformation language based on a very simple type system.
     - `'A'` (= 65), `'😀'` (= 128512)
 
 - Tuples:
-    - The empty tuple: `{ }`, `null`
+    - The empty tuple: `{ }`
     - Single item: `{ a: 42 }`
     - Complex: `{ a: 42, b: 56 }`
     - Weird names: `{ "size-limit": 42 }`
