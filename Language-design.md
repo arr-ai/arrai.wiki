@@ -7,7 +7,7 @@ Arrai is a data transformation language based on a very simple type system.
 ### Type system
 
 - A **value** is one of the following:
-    - A **number** is any element of the set of complex numbers, ℂ.
+    - A **number** is any element of the set of complex numbers, ℂ, including ±∞ and ±∞i.
     - A **tuple** is a partial function from zero or more names to values.
         - Informally, a tuple is a name-to-value dictionary, aka map.
     - A **set** is a predicate over values.
@@ -26,9 +26,9 @@ Arrai is a data transformation language based on a very simple type system.
 #### Examples
 
 - Numbers:
-    - `0`, `1`, `2`, `3`, `-100`
+    - `0`, `1`, `2`, `3`, `-100`, `∞`
     - `1.1`, `1.23e9`, `-3.14159`
-    - `1i`, `4+5i`, `-3-4e9i`
+    - `1i`, `4+5i`, `-3-4e9i`, `∞i`
     - `'A'` (= 65), `'😀'` (= 128512)
 
 - Tuples:
