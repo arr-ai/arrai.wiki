@@ -1,3 +1,5 @@
+TODO: Implement the language as described below.
+
 ## Arrai language design notes
 
 Arrai is a data transformation language based on a very simple type system.
@@ -56,8 +58,8 @@ Tuples are tuples. There are no special kinds of tuples. However, there are
 certain tuples that behave very much like types found in other languages and
 have corresponding syntactic sugar to make Arrai feel a bit more like home:
 
-- XML: `{xml: ["h1", { width: 100 }, "Hello world!"] }`
-    - Sugar: `<h1 width=100>Hello world!</h1>`
+- XML: `{xml: ["h1", { width: 100 }, "Hello ", ["b", "world"], "!"] }`
+    - Sugar: `<h1 width=100>Hello <b>world</b>!</h1>`
 
 ### Built-in sets
 
