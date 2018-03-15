@@ -96,7 +96,27 @@ here too we have sets that feel like types from other languages:
 
 ### Expressions
 
-TODO
+- Math: `a + b`, `a - b`, `a * b`, `a / b`, `a // b`, `a % b`, `a ^ b` (power)
+- Value (in)equality: `a = b`, `a != b`
+- Real-number inequality: `a<b`, `a<=b`, `a>b`, `a>=b`
+- Set membership:
+    - `a <: b`: element
+    - `a !<: b`: not element
+- Set/tuple inequality (`<` = subset, `>` = superset; for tuples, `a < b` iff `a` equals a projection of `b`):
+    - `a < b`
+    - `a <= b`
+    - `a > b`
+    - `a >= b`
+    - `a <> b`
+    - `a <>= b`
+    - `a !< b`
+    - `a !<= b`
+    - `a !> b`
+    - `a !>= b`
+    - `a !<> b`
+    - `a !<>= b`
+
+TODO: more ops
 
 ### Let bindings
 
