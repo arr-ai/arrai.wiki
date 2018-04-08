@@ -96,9 +96,13 @@ here too we have sets that feel like types from other languages:
 
 ### Expressions
 
+- Tuple constructor: `{ c1, c2, ... }`. Each component is one of:
+    - `attr: e`
+    - `(e1): e2`, where e1 evaluates to a string naming an attribute
+    - `let v = e`
 - Math: `a + b`, `a - b`, `a * b`, `a / b`, `a // b`, `a % b`, `a ^ b` (power)
 - Value (in)equality: `a = b`, `a != b`
-- Real-number inequality: `a<b`, `a<=b`, `a>b`, `a>=b`
+- Real-number inequality: `a < b`, `a <= b`, `a > b`, `a >= b`
 - Set membership:
     - `a <: b`: element
     - `a !<: b`: not element
@@ -115,6 +119,44 @@ here too we have sets that feel like types from other languages:
     - `a !>= b`
     - `a !<> b`
     - `a !<>= b`
+- Set operators:
+    - `a & b`: intersection
+    - `a | b`: union
+    - `a - b`: difference
+    - `a ~ b`: symmetric difference
+- Tuple attribute: `e.b` is the value of attr in `e`.
+- The only value in a set: `*e` (expects `count(e) == 1`)
+- In the following definitions, `tve` (short for target-value expression) can be one of:
+    - An expression, e.g.: `1 + .`, where `.` is bound to a target value.
+    - A function literal, e.g.: `\x 2^x`. The named parameter (`x` in the example) is bound to a target value.
+    - What "target value" means is context-specific, as explained below.
+- Restriction: `e1 [ e2 ]` equals all `e` such that `e <: e1` and `e2` is true (with `e` as the target value)
+- Projection: `e1 { a1, a2, ... }`
+- Transform:
+    - `e1 -> e2`: The value of `e2` with `e1` as the target value.
+        - `{a:1, b:2} -> .a + .b` evaluates to 3.
+    - `e1 => e2`: The set of values of `e2` evaluated with each element of `e1` as the target value.
+        - `{|1, 2, 3, 4|} -> .^2` evaluates to `{|1, 4, 9, 16|}`.
+    - `e1 >> e2`: The sequence of values of `e2` evaluated with each item of sequence `e1` as the target value. Preserves order.
+        - For arrays, equivalent to `e1 => {.@, @item: .@item -> e2}`
+        - In the general case, equivalent to `e1 => {.@, let item = *(attrs(.) - {|"@"|}), (item): .(item) -> e2}`
+- Join:
+    - In the following expressions, `a` and `b` are relations with attributes `x`, `y` and `y`, `z`, respectively.
+    - The base case, `a <&> b` evaluates to all `{x, y, z}` such that `{x, y} <: a` and `{y, z} <: b`.
+    - Additional cases are formed by replacing parts of the base operator with `-`.
+        - Replacing `<` with `-` excludes `x` from the result.
+        - Replacing `&` with `-` excludes `y` from the result.
+        - Replacing `>` with `-` excludes `z` from the result.
+        - All combinations of replacements are valid, producing 8 operator in all, including the base case.
+    - `<&-`: `{x, y}`
+    - `<->`: `{x, z}`
+    - `-&>`: `{y, z}`
+    - `<--`: `{x}`
+    - `-&-`: `{y}`
+    - `-->`: `{z}`
+    - `---`: `{}`
+- Union: `a <|> b`. `a` and `b` must have the same attributes.
+- Exclusion: `a but not b`
 
 TODO: more ops
 
