@@ -164,13 +164,13 @@ here too we have sets that feel like types from other languages:
         - Replacing `&` with `-` excludes `y` from the result.
         - Replacing `>` with `-` excludes `z` from the result.
         - All combinations of replacements are valid, producing 8 operator in all, including the base case.
-    - `<&-`: `{x, y}`
-    - `<->`: `{x, z}`
-    - `-&>`: `{y, z}`
-    - `<--`: `{x}`
-    - `-&-`: `{y}`
-    - `-->`: `{z}`
-    - `---`: `{}`
+    - `<&-`: `{x, y}` (find tuples in `a` with matching tuples in `b`, aka "`a` with matching `b`")
+    - `<->`: `{x, z}` (excluding the joining attribute models composition, akin to `a(b(x))`)
+    - `-&>`: `{y, z}` (from tuples in `a` find matching tuples in `b`, aka "`a` to matching `b`")
+    - `<--`: `{x}` (domain of `a <-> b`)
+    - `-&-`: `{y}` (domain(a) ∩ codomain(b))
+    - `-->`: `{z}` (codomain of `a <-> b`)
+    - `---`: `{}` (true iff `a <&> b`)
 - Relational Union
     - `a <|> b` evaluates to all `{x}` such that `{x} <: a or {x} <: b`. `a` and `b` must have the same attributes.
     - `a -|- b` evaluates to all `{x}` such that `{x} <: a or {x} <: b`.
