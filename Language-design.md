@@ -39,15 +39,15 @@ Arrai is a data transformation language based on a very simple type system.
     - Nested: `{ a: { q: 1 }, b: { r: 2, s: 3 } }`
 
 - Sets:
-    - The empty set: `{| |}`, `false`
-    - The set containing the empty tuple: `{| { } |}`, `true`
-    - The set containing the empty set: `{| {| |} |}`, `null`
+    - The empty set: `{||}`, `false`
+    - The set containing the empty tuple: `{| {} |}`, `true`
+    - The set containing the empty set: `{| {||} |}`, `null`
     - Simple sets: `{| 1, 2, 3, { a: 4 } |}` = `{| 3, { a: 4 }, 1, 2 |}`
     - Nested sets: `{| {| 1, 2, 4, 8 |}, {| 0, 2, {| 4, 6 |} |} |}`
     - Compound sets: `{| 1, { a: {| 2, 3 |}, b: 42 } |}`
 
-Hang on, didn't I say there was no Booleans or null? That's right. `false` and
-`true` are nothing more than aliases for `{| |}` and `{| { } |}`, respectively.
+Didn't we say there was no Booleans or null? That's right. `false` and
+`true` are nothing more than aliases for `{| |}` and `{| {} |}`, respectively.
 
 `null` exists for JSON compatibility, and is frankly a bit of a hack, since it
 doesn't behave the way nulls are traditionally expected to behave. Moreover, `{| {| |} |}` was a somewhat arbitrary value, and was chosen merely because it is the simplest value after `{| |}` and `{| {} |}` that does not represent a JSON value.
@@ -76,7 +76,7 @@ Several sets are defined by the language:
 Like tuples, sets are sets, and there are no special kinds of sets. However,
 here too we have sets that feel like types from other languages:
 
-- Relations (tables): `{| {a:1, b:2}, {a:3, b:4} |}`
+- Relations (think "tables"): `{| {a:1, b:2}, {a:3, b:4} |}`
     - Sugar: `[|a,b| |1,2| |3,4|]`
 
 - Arrays: `[|@,@item| |0,42| |2,100| |1,56|]`
@@ -93,6 +93,21 @@ here too we have sets that feel like types from other languages:
         - This includes arrays and strings:
             - `[1, 1, 2, 3, 5, 8](4)` = `5`
             - `"WORLD"(2)` = `82` ('R')
+
+- Regexes are functions that take strings and return relations, e.g.:
+
+  ```
+  /(['"])(\w+)\1/("The 'dog' barked at \"John\".") = [
+    |match, submatch, index, text       |
+    +-----+---------+------+------------+
+    |0    , 0       , 4    , "'dog'"    |
+    |0    , 1       , 4    , "'"        |
+    |0    , 2       , 5    , "dog"      |
+    |1    , 0       , 4    , "\"John\"" |
+    |1    , 1       , 4    , "'"        |
+    |1    , 2       , 5    , "John"     |
+  ]
+  ```
 
 ### Expressions
 
