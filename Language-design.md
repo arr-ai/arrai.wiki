@@ -89,8 +89,8 @@ here too we have sets that feel like types from other languages:
     - Sugar: `\x<:{|2,3,4|} x^2` (more on this syntax later…)
     - Usage: `let f = \x<:{|2,3,4|} x^2; f(3)  // evaluates to 9`
     - In fact, any binary relation with an `@` attribute can be called as a
-      function and will return the matching value from the other attribute.
-        - Including arrays and strings:
+      function and will return the value from the other attribute of the matching tuple.
+        - This includes arrays and strings:
             - `[1, 1, 2, 3, 5, 8](4)` = `5`
             - `"WORLD"(2)` = `82` ('R')
 
@@ -99,6 +99,7 @@ here too we have sets that feel like types from other languages:
 - Tuple constructor: `{ c1, c2, ... }`. Each component is one of:
     - `attr: e`
     - `(e1): e2`, where e1 evaluates to a string naming an attribute
+    - `.attr`
     - `let v = e`
 - Math: `a + b`, `a - b`, `a * b`, `a / b`, `a // b`, `a % b`, `a ^ b` (power)
 - Value (in)equality: `a = b`, `a != b`
@@ -139,9 +140,9 @@ here too we have sets that feel like types from other languages:
         - `{|1, 2, 3, 4|} -> .^2` evaluates to `{|1, 4, 9, 16|}`.
     - `e1 >> e2`: The sequence of values of `e2` evaluated with each item of sequence `e1` as the target value. Preserves order.
         - For arrays, equivalent to `e1 => {.@, @item: .@item -> e2}`
-        - In the general case, equivalent to `e1 => {.@, let item = *(attrs(.) - {|"@"|}), (item): .(item) -> e2}`
+        - In the general case, equivalent to `e1 => { .@, let item = *(attrs(.) - {|"@"|}), (item): .(item) -> e2 }`
 - Join:
-    - In the following expressions, `a` and `b` are relations with attributes `x`, `y` and `y`, `z`, respectively.
+    - In the following expressions, `a` and `b` are relations with attributes `x`, `y` and `y`, `z`, respectively. In the general case, `x`, `y` and `z` represent the attributes unique to a, common to both, and unique to b, respectively. Any combination of these attributes may be the empty set.
     - The base case, `a <&> b` evaluates to all `{x, y, z}` such that `{x, y} <: a` and `{y, z} <: b`.
     - Additional cases are formed by replacing parts of the base operator with `-`.
         - Replacing `<` with `-` excludes `x` from the result.
@@ -155,8 +156,11 @@ here too we have sets that feel like types from other languages:
     - `-&-`: `{y}`
     - `-->`: `{z}`
     - `---`: `{}`
-- Union: `a <|> b`. `a` and `b` must have the same attributes.
-- Exclusion: `a but not b`
+- Relational Union
+    - `a <|> b` evaluates to all `{x}` such that `{x} <: a or {x} <: b`. `a` and `b` must have the same attributes.
+    - `a -|- b` evaluates to all `{x}` such that `{x} <: a or {x} <: b`.
+- Relational difference: `a but not b` evaluates to all `{x, y} <: a` such that `{y} !<: b { y }`.
+- Relational symmetric difference: `a xor b` evaluates to all `{x}` such that `({x} <: a) != ({x} <: b)`. `a` and `b` must share the same attributes.
 
 TODO: more ops
 
