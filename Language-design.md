@@ -140,37 +140,38 @@ here too we have sets that feel like types from other languages:
     - `a | b`: union
     - `a - b`: difference
     - `a ~ b`: symmetric difference
+    - `^a`: power set (the set of all subsets of `a`)
 - Tuple attribute: `e.b` is the value of attr in `e`.
-- The only value in a set: `*e` (expects `count(e) == 1`)
+- The only value in a set: `e!` (expects `count(e) == 1`)
 - In the following definitions, `tve` (short for target-value expression) can be one of:
     - An expression, e.g.: `1 + .`, where `.` is bound to a target value.
     - A function literal, e.g.: `\x 2^x`. The named parameter (`x` in the example) is bound to a target value.
     - What "target value" means is context-specific, as explained below.
-- Restriction: `e1 [ e2 ]` equals all `e` such that `e <: e1` and `e2` is true (with `e` as the target value)
-- Projection: `e1 { a1, a2, ... }`
+- Restriction: `e [ tve ]` equals all `v` such that `v <: e` and `tve` is true (with `v` as the target value)
 - Transform:
-    - `e1 -> e2`: The value of `e2` with `e1` as the target value.
+    - `e -> tve`: The value of `tve` with `e` as the target value.
         - `{a:1, b:2} -> .a + .b` evaluates to 3.
-    - `e1 => e2`: The set of values of `e2` evaluated with each element of `e1` as the target value.
+    - `e => tve`: The set of values of `tve` evaluated with each element of `e` as the target value.
         - `{|1, 2, 3, 4|} -> .^2` evaluates to `{|1, 4, 9, 16|}`.
-    - `e1 >> e2`: The sequence of values of `e2` evaluated with each item of sequence `e1` as the target value. Preserves order.
-        - For arrays, equivalent to `e1 => {.@, @item: .@item -> e2}`
-        - In the general case, equivalent to `e1 => { .@, let item = *(attrs(.) - {|"@"|}), (item): .(item) -> e2 }`
+    - `e >> tve`: The sequence of values of `tve` evaluated with each item of sequence `e` as the target value. Preserves order.
+        - For arrays, equivalent to `e => {.@, @item: .@item -> tve}`
+        - In the general case, equivalent to `e => { .@, let item = (attrs(.) - {|"@"|})!, (item): .(item) -> tve }`
 - Join:
     - In the following expressions, `a` and `b` are relations with attributes `x`, `y` and `y`, `z`, respectively. In the general case, `x`, `y` and `z` represent the attributes unique to a, common to both, and unique to b, respectively. Any combination of these attributes may be the empty set.
-    - The base case, `a <&> b` evaluates to all `{x, y, z}` such that `{x, y} <: a` and `{y, z} <: b`.
+    - The base case, `a <&> b`, evaluates to all `{x, y, z}` such that `{x, y} <: a` and `{y, z} <: b`.
     - Additional cases are formed by replacing parts of the base operator with `-`.
         - Replacing `<` with `-` excludes `x` from the result.
         - Replacing `&` with `-` excludes `y` from the result.
         - Replacing `>` with `-` excludes `z` from the result.
         - All combinations of replacements are valid, producing 8 operator in all, including the base case.
+    - `<&>`: `{x, y, z}` (`a` join `b`)
     - `<&-`: `{x, y}` (find tuples in `a` with matching tuples in `b`, aka "`a` with matching `b`")
     - `<->`: `{x, z}` (excluding the joining attribute models composition, akin to `a(b(x))`)
     - `-&>`: `{y, z}` (from tuples in `a` find matching tuples in `b`, aka "`a` to matching `b`")
     - `<--`: `{x}` (domain of `a <-> b`)
     - `-&-`: `{y}` (domain(a) ∩ codomain(b))
     - `-->`: `{z}` (codomain of `a <-> b`)
-    - `---`: `{}` (true iff `a <&> b`)
+    - `---`: `{}` (`a <&> b != {||}`)
 - Relational Union
     - `a <|> b` evaluates to all `{x}` such that `{x} <: a or {x} <: b`. `a` and `b` must have the same attributes.
     - `a -|- b` evaluates to all `{x}` such that `{x} <: a or {x} <: b`.
