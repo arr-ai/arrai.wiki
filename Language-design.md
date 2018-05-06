@@ -104,7 +104,7 @@ here too we have sets that feel like types from other languages:
     |0    , 1       , 4    , "'"        |
     |0    , 2       , 5    , "dog"      |
     |1    , 0       , 4    , "\"John\"" |
-    |1    , 1       , 4    , "'"        |
+    |1    , 1       , 4    , "\""       |
     |1    , 2       , 5    , "John"     |
   ]
   ```
