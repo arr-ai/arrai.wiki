@@ -46,7 +46,7 @@ Arrai is a data transformation language based on a very simple type system.
     - Nested sets: `{| {| 1, 2, 4, 8 |}, {| 0, 2, {| 4, 6 |} |} |}`
     - Compound sets: `{| 1, { a: {| 2, 3 |}, b: 42 } |}`
 
-Didn't we say there was no Booleans or null? That's right. `false` and
+Didn't we say there were no Booleans or null? That's right. `false` and
 `true` are nothing more than aliases for `{| |}` and `{| {} |}`, respectively.
 
 `null` exists for JSON compatibility, and is frankly a bit of a hack, since it
@@ -58,7 +58,7 @@ Tuples are tuples. There are no special kinds of tuples. However, there are
 certain tuples that behave very much like types found in other languages and
 have corresponding syntactic sugar to make Arrai feel a bit more like home:
 
-- XML: `{xml: ["h1", { width: 100 }, "Hello ", ["b", "world"], "!"] }`
+- XML: `{@xml: ["h1", { width: 100 }, "Hello ", ["b", "world"], "!"] }`
     - Sugar: `<h1 width=100>Hello <b>world</b>!</h1>`
 
 ### Built-in sets
