@@ -33,8 +33,8 @@ Arrai is a data transformation language based on a very simple type system.
 
 - Tuples:
     - The empty tuple: `()`
-    - Single item: `(a:42)`
-    - Complex: `(a:42, b:56)`
+    - Single item: `(a: 42)`
+    - Complex: `(a: 42, b: 56)`
     - Weird names: `("size-limit": 42)`
     - Nested: `(a: (q: 1), b: (r: 2, s: 3))`
     - Avoid stuttering when copying long names: `(:isValidCustomerEntry)` (equivalent to `(isValidCustomerEntry: isValidCustomerEntry)`.
