@@ -43,9 +43,9 @@ Arrai is a data transformation language based on a very simple type system.
     - The empty set: `{}`, `false`
     - The set containing the empty tuple: `{()}`, `true`
     - The set containing the empty set: `{{}}`, `null`
-    - Simple sets: `{1, 2, 3, { a: 4 }}` = `{3, { a: 4 }, 1, 2}`
+    - Simple sets: `{1, 2, 3, (a: 4)}` = `{3, (a: 4), 1, 2}`
     - Nested sets: `{{1, 2, 4, 8}, {0, 2, {4, 6}}}`
-    - Compound sets: `{1, { a: {2, 3}, b: 42 }}`
+    - Compound sets: `{1, (a: {2, 3}, b: 42)}`
 
 Didn't we say there were no Booleans or null? That's right. `false` and
 `true` are nothing more than aliases for `{}` and `{()}`, respectively.
@@ -85,7 +85,7 @@ here too we have sets that feel like types from other languages:
 - Arrays: `{|@,@item| |0,42| |2,100| |1,56|}`
     - Sugar: `[42, 56, 100]`
 
-- Strings: `{|@,@char| |0,72| |1,101| |2,108| |3,108| |4,111| |5,33| ]`
+- Strings: `{|@,@char| |0,72| |1,101| |2,108| |3,108| |4,111| |5,33|}`
     - Sugar: `"Hello!"`
 
 - Functions: `{|@,@out| |2,4| |3,9| |4,16|}`
@@ -160,10 +160,10 @@ here too we have sets that feel like types from other languages:
         - `{1, 2, 3, 4} -> .^2` evaluates to `{1, 4, 9, 16}`.
     - `e >> tve`: The sequence of values of `tve` evaluated with each item of sequence `e` as the target value. Preserves order.
         - For arrays, equivalent to `e => (:.@, @item: .@item -> tve)`
-        - In the general case, equivalent to `e => (:.@, let item = (attrs(.) - {|"@"|})!, (item): .(item) -> tve)`
+        - In the general case, equivalent to `e => (:.@, :.~@ -> tve)`
 - Join:
     - In the following expressions, `a` and `b` are relations with attributes `x`, `y` and `y`, `z`, respectively. In the general case, `x`, `y` and `z` represent the attributes unique to a, common to both, and unique to b, respectively. Any combination of these attributes may be the empty set.
-    - The base case, `a <&> b`, evaluates to all `{x, y, z}` such that `{x, y} <: a` and `{y, z} <: b`.
+    - The base case, `a <&> b`, evaluates to all `(:x, :y, :z)` such that `(:x, :y) <: a` and `(:y, :z) <: b`.
     - Additional cases are formed by replacing parts of the base operator with `-`.
         - Replacing `<` with `-` excludes `x` from the result.
         - Replacing `&` with `-` excludes `y` from the result.
