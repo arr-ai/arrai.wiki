@@ -168,7 +168,7 @@ here too we have sets that feel like types from other languages:
         - Replacing `<` with `-` excludes `x` from the result.
         - Replacing `&` with `-` excludes `y` from the result.
         - Replacing `>` with `-` excludes `z` from the result.
-        - All combinations of replacements are valid, producing 8 operator in all, including the base case.
+        - All combinations of replacements are valid, producing 8 operators in all, including the base case.
     - `<&>`: `(:x, :y, :z)` (`a` join `b`)
     - `<&-`: `(:x, :y)` (find tuples in `a` with matching tuples in `b`, aka "`a` with matching `b`")
     - `<->`: `(:x, :z)` (excluding the joining attribute models composition, akin to `a(b(x))`)
