@@ -32,25 +32,28 @@ Arrai is a data transformation language based on a very simple type system.
     - `'A'` (= 65), `'😀'` (= 128512)
 
 - Tuples:
-    - The empty tuple: `{ }`
-    - Single item: `{ a: 42 }`
-    - Complex: `{ a: 42, b: 56 }`
-    - Weird names: `{ "size-limit": 42 }`
-    - Nested: `{ a: { q: 1 }, b: { r: 2, s: 3 } }`
+    - The empty tuple: `()`
+    - Single item: `(a:42)`
+    - Complex: `(a:42, b:56)`
+    - Weird names: `("size-limit": 42)`
+    - Nested: `(a: (q: 1), b: (r: 2, s: 3))`
+    - Avoid stuttering when copying long names: `(:isValidCustomerEntry)` (equivalent to `(isValidCustomerEntry: isValidCustomerEntry)`.
 
 - Sets:
-    - The empty set: `{||}`, `false`
-    - The set containing the empty tuple: `{| {} |}`, `true`
-    - The set containing the empty set: `{| {||} |}`, `null`
-    - Simple sets: `{| 1, 2, 3, { a: 4 } |}` = `{| 3, { a: 4 }, 1, 2 |}`
-    - Nested sets: `{| {| 1, 2, 4, 8 |}, {| 0, 2, {| 4, 6 |} |} |}`
-    - Compound sets: `{| 1, { a: {| 2, 3 |}, b: 42 } |}`
+    - The empty set: `{}`, `false`
+    - The set containing the empty tuple: `{()}`, `true`
+    - The set containing the empty set: `{{}}`, `null`
+    - Simple sets: `{1, 2, 3, { a: 4 }}` = `{3, { a: 4 }, 1, 2}`
+    - Nested sets: `{{1, 2, 4, 8}, {0, 2, {4, 6}}}`
+    - Compound sets: `{1, { a: {2, 3}, b: 42 }}`
 
 Didn't we say there were no Booleans or null? That's right. `false` and
-`true` are nothing more than aliases for `{| |}` and `{| {} |}`, respectively.
+`true` are nothing more than aliases for `{}` and `{()}`, respectively.
 
 `null` exists for JSON compatibility, and is frankly a bit of a hack, since it
-doesn't behave the way nulls are traditionally expected to behave. Moreover, `{| {| |} |}` was a somewhat arbitrary value, and was chosen merely because it is the simplest value after `{| |}` and `{| {} |}` that does not represent a JSON value.
+doesn't behave the way nulls are traditionally expected to behave. Moreover,
+`{{}}` was a somewhat arbitrary value, and was chosen merely because it is the
+simplest value after `{}` and `{()}` that does not represent a JSON value.
 
 ## Special tuples
 
@@ -58,7 +61,7 @@ Tuples are tuples. There are no special kinds of tuples. However, there are
 certain tuples that behave very much like types found in other languages and
 have corresponding syntactic sugar to make Arrai feel a bit more like home:
 
-- XML: `{@xml: ["h1", { width: 100 }, "Hello ", ["b", "world"], "!"] }`
+- XML: `{@xml: ["h1", (width: 100), "Hello ", ["b", "world"], "!"] }`
     - Sugar: `<h1 width=100>Hello <b>world</b>!</h1>`
 
 ### Built-in sets
@@ -76,18 +79,19 @@ Several sets are defined by the language:
 Like tuples, sets are sets, and there are no special kinds of sets. However,
 here too we have sets that feel like types from other languages:
 
-- Relations (think "tables"): `{| {a:1, b:2}, {a:3, b:4} |}`
-    - Sugar: `[|a,b| |1,2| |3,4|]`
+- Relations (think "tables"): `{(a:1, b:2), (a:3, b:4)}`
+    - Sugar: `{|a,b| |1,2| |3,4|}`
 
-- Arrays: `[|@,@item| |0,42| |2,100| |1,56|]`
+- Arrays: `{|@,@item| |0,42| |2,100| |1,56|}`
     - Sugar: `[42, 56, 100]`
 
-- Strings: `[|@,@char| |0,72| |1,101| |2,108| |3,108| |4,111| |5,33| ]`
+- Strings: `{|@,@char| |0,72| |1,101| |2,108| |3,108| |4,111| |5,33| ]`
     - Sugar: `"Hello!"`
 
-- Functions: `[|@,@out| |2,4| |3,9| |4,16|]`
+- Functions: `{|@,@out| |2,4| |3,9| |4,16|}`
     - Sugar: `\x<:{|2,3,4|} x^2` (more on this syntax later…)
     - Usage: `let f = \x<:{|2,3,4|} x^2; f(3)  // evaluates to 9`
+    - A simpler form without the parameter constraint: `\x x^2`.
     - In fact, any binary relation with an `@` attribute can be called as a
       function and will return the value from the other attribute of the matching tuple.
         - This includes arrays and strings:
@@ -111,10 +115,11 @@ here too we have sets that feel like types from other languages:
 
 ### Expressions
 
-- Tuple constructor: `{ c1, c2, ... }`. Each component is one of:
+- Tuple constructor: `(c1, c2, ...)`. Each component is one of:
     - `attr: e`
     - `(e1): e2`, where e1 evaluates to a string naming an attribute
-    - `.attr`
+    - `:attr`
+    - `:.attr`
     - `let v = e`
 - Math: `a + b`, `a - b`, `a * b`, `a / b`, `a // b`, `a % b`, `a ^ b` (power)
 - Value (in)equality: `a = b`, `a != b`
@@ -122,7 +127,7 @@ here too we have sets that feel like types from other languages:
 - Set membership:
     - `a <: b`: element
     - `a !<: b`: not element
-- Set/tuple inequality (`<` = subset, `>` = superset; for tuples, `a < b` iff `a` equals a projection of `b`):
+- Set/tuple inequality (`<=` = subset, `>=` = superset; for tuples, `a <= b` iff `a` equals a projection of `b`):
     - `a < b`
     - `a <= b`
     - `a > b`
@@ -150,12 +155,12 @@ here too we have sets that feel like types from other languages:
 - Restriction: `e [ tve ]` equals all `v` such that `v <: e` and `tve` is true (with `v` as the target value)
 - Transform:
     - `e -> tve`: The value of `tve` with `e` as the target value.
-        - `{a:1, b:2} -> .a + .b` evaluates to 3.
+        - `(a:1, b:2) -> .a + .b` evaluates to 3.
     - `e => tve`: The set of values of `tve` evaluated with each element of `e` as the target value.
-        - `{|1, 2, 3, 4|} -> .^2` evaluates to `{|1, 4, 9, 16|}`.
+        - `{1, 2, 3, 4} -> .^2` evaluates to `{1, 4, 9, 16}`.
     - `e >> tve`: The sequence of values of `tve` evaluated with each item of sequence `e` as the target value. Preserves order.
-        - For arrays, equivalent to `e => {.@, @item: .@item -> tve}`
-        - In the general case, equivalent to `e => { .@, let item = (attrs(.) - {|"@"|})!, (item): .(item) -> tve }`
+        - For arrays, equivalent to `e => (:.@, @item: .@item -> tve)`
+        - In the general case, equivalent to `e => (:.@, let item = (attrs(.) - {|"@"|})!, (item): .(item) -> tve)`
 - Join:
     - In the following expressions, `a` and `b` are relations with attributes `x`, `y` and `y`, `z`, respectively. In the general case, `x`, `y` and `z` represent the attributes unique to a, common to both, and unique to b, respectively. Any combination of these attributes may be the empty set.
     - The base case, `a <&> b`, evaluates to all `{x, y, z}` such that `{x, y} <: a` and `{y, z} <: b`.
@@ -164,19 +169,20 @@ here too we have sets that feel like types from other languages:
         - Replacing `&` with `-` excludes `y` from the result.
         - Replacing `>` with `-` excludes `z` from the result.
         - All combinations of replacements are valid, producing 8 operator in all, including the base case.
-    - `<&>`: `{x, y, z}` (`a` join `b`)
-    - `<&-`: `{x, y}` (find tuples in `a` with matching tuples in `b`, aka "`a` with matching `b`")
-    - `<->`: `{x, z}` (excluding the joining attribute models composition, akin to `a(b(x))`)
-    - `-&>`: `{y, z}` (from tuples in `a` find matching tuples in `b`, aka "`a` to matching `b`")
-    - `<--`: `{x}` (domain of `a <-> b`)
-    - `-&-`: `{y}` (domain(a) ∩ codomain(b))
-    - `-->`: `{z}` (codomain of `a <-> b`)
-    - `---`: `{}` (`a <&> b != {||}`)
-- Relational Union
-    - `a <|> b` evaluates to all `{x}` such that `{x} <: a or {x} <: b`. `a` and `b` must have the same attributes.
-    - `a -|- b` evaluates to all `{x}` such that `{x} <: a or {x} <: b`.
-- Relational difference: `a but not b` evaluates to all `{x, y} <: a` such that `{y} !<: b { y }`.
-- Relational symmetric difference: `a xor b` evaluates to all `{x}` such that `({x} <: a) != ({x} <: b)`. `a` and `b` must share the same attributes.
+    - `<&>`: `(:x, :y, :z)` (`a` join `b`)
+    - `<&-`: `(:x, :y)` (find tuples in `a` with matching tuples in `b`, aka "`a` with matching `b`")
+    - `<->`: `(:x, :z)` (excluding the joining attribute models composition, akin to `a(b(x))`)
+    - `-&>`: `(:y, :z)` (from tuples in `a` find matching tuples in `b`, aka "`a` to matching `b`")
+    - `<--`: `(:x)` (domain of `a <-> b`)
+    - `-&-`: `(:y)` (domain(a) ∩ codomain(b))
+    - `-->`: `(:z)` (codomain of `a <-> b`)
+    - `---`: `()` (`a <&> b != {}`)
+- Relational Union:
+    - `a <|> b` evaluates to all `(:x)` such that `(:x) <: a or (:x) <: b`. `a` and `b` must have the same attributes.
+    - `a -|- b` evaluates to all `(:x)` such that `(:x) <: a or (:x) <: b`.
+- Relational Complement:
+    - `~a` evaluates to all (:x, :y) such that `(:x, :y) !<: `a`. The result is usually uncountable. This operator is normally used in conjunction with other operators, e.g.: `~a -&> b` evaluates to all tuples in `b` without matching tuples in `a`.
+- Relational symmetric difference: `a xor b` evaluates to all `(:x)` such that `((:x) <: a) != ((:x) <: b)`. `a` and `b` must share the same attributes.
 
 TODO: more ops
 
