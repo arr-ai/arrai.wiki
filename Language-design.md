@@ -171,7 +171,7 @@ here too we have sets that feel like types from other languages:
         - All combinations of replacements are valid, producing 8 operators in all, including the base case.
     - `<&>`: `(:x, :y, :z)` (`a` join `b`)
     - `<&-`: `(:x, :y)` (find tuples in `a` with matching tuples in `b`, aka "`a` with matching `b`")
-    - `<->`: `(:x, :z)` (excluding the joining attribute models composition, akin to `a(b(x))`)
+    - `<->`: `(:x, :z)` (excluding the joining attribute models composition, akin to `(b ○ a)(x) = b(a(x))`)
     - `-&>`: `(:y, :z)` (from tuples in `a` find matching tuples in `b`, aka "`a` to matching `b`")
     - `<--`: `(:x)` (domain of `a <-> b`)
     - `-&-`: `(:y)` (domain(a) ∩ codomain(b))
