@@ -143,8 +143,8 @@ here too we have sets that feel like types from other languages:
 - Set operators:
     - `a & b`: intersection
     - `a | b`: union
-    - `a - b`: difference
     - `a ~ b`: symmetric difference
+    - `~a`: complement
     - `^a`: power set (the set of all subsets of `a`)
 - Tuple attribute: `e.b` is the value of attr in `e`.
 - The only value in a set: `e!` (expects `count(e) == 1`)
@@ -174,15 +174,10 @@ here too we have sets that feel like types from other languages:
     - `<->`: `(:x, :z)` (excluding the joining attribute models composition, akin to `(b ○ a)(x) = b(a(x))`)
     - `-&>`: `(:y, :z)` (from tuples in `a` find matching tuples in `b`, aka "`a` to matching `b`")
     - `<--`: `(:x)` (domain of `a <-> b`)
-    - `-&-`: `(:y)` (domain(a) ∩ codomain(b))
+    - `-&-`: `(:y)` (codomain(a) ∩ domain(b))
     - `-->`: `(:z)` (codomain of `a <-> b`)
     - `---`: `()` (`a <&> b != {}`)
-- Relational Union:
-    - `a <|> b` evaluates to all `(:x)` such that `(:x) <: a or (:x) <: b`. `a` and `b` must have the same attributes.
-    - `a -|- b` evaluates to all `(:x)` such that `(:x) <: a or (:x) <: b`.
-- Relational Complement:
-    - `~a` evaluates to all (:x, :y) such that `(:x, :y) !<: `a`. The result is usually uncountable. This operator is normally used in conjunction with other operators, e.g.: `~a -&> b` evaluates to all tuples in `b` without matching tuples in `a`.
-- Relational symmetric difference: `a xor b` evaluates to all `(:x)` such that `((:x) <: a) != ((:x) <: b)`. `a` and `b` must share the same attributes.
+- Relational Union, complement and symmetric difference are equivalent to the set operators, so there are no special operators for them.
 
 TODO: more ops
 
