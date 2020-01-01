@@ -121,7 +121,7 @@ here too we have sets that feel like types from other languages:
     - `:attr`
     - `:.attr`
     - `let v = e`
-- Math: `a + b`, `a - b`, `a * b`, `a / b`, `a // b`, `a % b`, `a ^ b` (power)
+- Math: `a + b`, `a - b`, `a * b`, `a / b`, `a // b`, `a % b`, `a ^ b` (a<sup>b</sup>)
 - Value (in)equality: `a = b`, `a != b`
 - Real-number inequality: `a < b`, `a <= b`, `a > b`, `a >= b`
 - Set membership:
