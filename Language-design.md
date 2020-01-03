@@ -143,9 +143,9 @@ here too we have sets that feel like types from other languages:
 - Set operators:
     - `a & b`: intersection
     - `a | b`: union
-    - `a ~ b`: symmetric difference
-    - `~a`: complement
-    - `^a`: power set (the set of all subsets of `a`)
+    - `a ^ b`: symmetric difference
+    - `^a`: complement
+    - `**a`: power set (the set of all subsets of `a`)
 - Tuple attribute: `e.b` is the value of attr in `e`.
 - The only value in a set: `e!` (expects `count(e) == 1`)
 - In the following definitions, `tve` (short for target-value expression) can be one of:
