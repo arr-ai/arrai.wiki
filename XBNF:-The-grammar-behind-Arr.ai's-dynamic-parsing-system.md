@@ -14,7 +14,7 @@ following snippet of code looks like XML:
 %}
 ```
 
-But it's reaully syntactic sugar for something resembling the following Arr.ai
+But it's really syntactic sugar for something resembling the following Arr.ai
 syntax:
 
 ```js
