@@ -1,0 +1,234 @@
+# XBNF: A very powerful parser language
+
+Arr.ai supports dynamic runtime parsing, coined XBNF (eXtreme BNF). This allows
+grammars to be entered into Arr.ai and used to create data structures via
+sugared syntax. If that doesn't make much sense, here's an example. The
+following snippet of code looks like XML:
+
+```xml
+{%xml:
+<city id="123">
+  <name>Melbourne</name>
+  <country>Australia</name>
+</city>
+%}
+```
+
+But it's reaully syntactic sugar for something resembling the following Arr.ai
+syntax:
+
+```js
+["city", (id: "123"),
+    ["name", "Melbourne"],
+    ["country", "Australia"],
+]
+```
+
+The purpose of this document is not to explain how the above works. It will
+instead focus on introducing XBNF syntax.
+
+## Grammar
+
+XBNF is self-hosting:
+
+```text
+// Non-terminals
+grammar -> stmt+;
+stmt    -> comment | prod;
+comment -> /(\/\/.*$|(?s:\/\*(?:[^*]|\*+[^*\/])\*\/))/;
+prod    -> ident "->" term+ ";";
+term    -> term:"^"
+         ^ term:"|"
+         ^ term+
+         ^ ("<" ident ">")? term
+         ^ atom quant?;
+atom    -> ident | str | re | "(" term ")";
+quant   -> /([?*+])/
+         | "{" int? "," int? "}"
+         | /(<:|:>?)/ "!"? atom "!"?;
+
+// Terminals
+ident   -> /([A-Za-z_\.]\w*)/;
+str     -> /"((?:[^"\\]|\\.)*)"/;
+int     -> /(\d+)/;
+re      -> /\/((?:[^\/\\]|\\.)*)\//;
+.wrapRE -> /\s*()\s*/;
+```
+
+Of course, it might help to understand the constructs in order to be able to
+read this grammar to being with.
+
+## Syntax rules
+
+### grammar, stmt, comment
+
+```text
+grammar -> stmt+;
+stmt    -> comment | prod;
+comment -> /(\/\/.*$|(?s:\/\*(?:[^*]|\*+[^*\/])\*\/))/;
+```
+
+A grammar comprises a collection of statements, each of which can be a comment
+or a production.
+
+A comment can be either a single line comment:
+
+```c++
+// This is a comment.
+```
+
+or a delimited comment:
+
+```c++
+/* This comment flows onto
+   multiple lines. */
+```
+
+Delimited comments cannot be nested.
+
+### prod
+
+```text
+prod    -> ident "->" term+ ";";
+```
+
+A production defines a term that can be referred to by. Any production can be
+used to parse some content.
+
+### term
+
+```text
+term    -> term:"^"
+         ^ term:"|"
+         ^ term+
+         ^ ("<" ident ">")? term
+         ^ atom quant?;
+```
+
+A term defines a set of patterns that describe the structure of some language.
+
+#### Precedence stack: `a ^ b`
+
+The above grammar depictes a `term` as a set of lines with a `^` separating some
+elements. The `^` operator denotes a precedence stack. Earlier elements have a
+lower precedence than later ones.
+
+In each part, any reference to the production's name is actually a reference to
+the next level down in the stack.
+
+Precedence towers are in fact a shorthand for multiple mutually referrential productions. E.g.: the following forms are roughly equivalent:
+
+```text
+// Conventional                  | // Precedence stack
+expr -> add;                     |
+add  -> mul:"+";                 | expr -> expr:"+"
+mul  -> neg:"*";                 |       ^ expr:"*"
+neg  -> "-"? atom;               |       ^ "-"? expr
+atom -> /\d+/ | "(" expr ")";    |       ^ /\d+/ | "(" expr ")";
+```
+
+The only material difference is that, in the conventional form, every term
+belongs to a production and can therefore be parsed independently. This isn't an
+issue in practice, since you rarely want to parse from, say, `mul` down in the
+epxression grammar example. You can always start at `expr` and still recognise
+multiplicative expressions.
+
+#### Choice: `a | b`
+
+Terms separated by `|` are alternatives. A matching against either side will
+result in  a successful parse. E.g.: `"A" | "B" | "C"` will parse any of the
+letters A, B or C.
+
+#### Sequence: `a b`
+
+Adjacent terms will match sequentially. For instance `"A" "B" "C"` will match
+ABC while `"A" ("B" | "C")` will match AB and AC.
+
+#### Named term: `<foo>a`
+
+A named term has no semantic significance. It used to label certain terms for
+easier reference in code that consumes parser output. The details of how named
+terms work are outside the scope of this document.
+
+### Atoms and quantifiers
+
+```text
+         ^ atom quant?;
+quant   -> /([?*+])/
+         | "{" int? "," int? "}"
+         | /(<:|:>?)/ "!"? atom "!"?;
+atom    -> ident | str | re | "(" term ")";
+```
+
+An atom is one of:
+
+- An identifier, e.g. `expr`, which refers to a production by name
+- A string, which matches an exact string, e.g. `"int"` or `"+"`
+- A regular expression, or regexp, which matches strings conforming to a
+  pattern, e.g.: `/([a-z]+)/`. [RE2 Syntax][1] describes the syntax for regular
+  expressions. In the XBNF context, a regexp must have exactly one capuring
+  group, which will be used as the resulting term. This is an implementation
+  restriction, and it might be relaxed later.
+- A parenthesised expression. This is useful for grouping terms in a way that
+  precedence wouldn't naturally allow. E.g.: , e.g. `("A" | "B") "C"`. With
+  parentheses, this matches AC and BC. Without them, it would match A and BC.
+
+Quantifiers allow matching of repeated content:
+
+1. `a?` matches zero or one repetitions of `a`. E.g., `"A"?` matches the empty
+   string or A.
+2. `a*` matches zero or more repetitions of `a`. E.g., `"A"*` matches the emptr
+   string, A, AA, AAA, ...
+3. `a+` matches one or more repetitions of `a`. E.g., `"A"+` matches A, AA, AAA,
+   ...
+4. `"A"{m,n}` matches a sequence of between m and n A's, inclusive. E.g.,
+   `"AB"{2, 3}` matches AB, ABAB and ABABAB.
+5. `a:b` matches a sequence of `a` delimited by `b`. E.g., `"A":"+"` matches A,
+   A+A, A+A+A, ...
+    - There is no left-to-right or right-to-left precedence defined for `a:b`The
+      output of parsing a delimited sequence is simply a flat list of `a`s and
+      `b`s., E.g.: `/([a-z0-9])/:("="|"<")` will match `0 < x < 10`.
+    - This may be changed as follows:
+        - `a:>b` triggers left-to-right precedence. `/(\d)/:>"+"` will match
+          `1+2+3+4` and output them as binary groups: (((1+2)+3)+4).
+        - `a<:b` triggers left-to-right precedence. `/(\d)/:>"**"` will match `x**y**z` and output (x**(y**z)).
+6. The following variants of `a:b` are also defined:
+    - `a:!b` allows the sequence to optionally start with `b`.
+    - `a:b!` allows the sequence to optionally end with `b`.
+    - `a:!b!` allows the sequence to optionally start and/or end with `b`.
+    - These variants exist primarily for completeness, so that every possible
+      operation of two terms can be expressed without repeating either term. For
+      instance, `a:b` can be written as `a(ba)*`, but this requires `a` to be
+      repeated.
+    - One practical use is optional trailing commas, E.g.: `params ->
+      expr:","!`.
+    - Precedence adjustments and the above optionality modifiers are orthogonal
+      and can be applied interchangeably, e.g.: `"A":>!"*"` will match `A*A*A`
+      and will output `(A*A)*A`. It will also match `*A*A*A` and will output
+      `(((∅*A)*A)*A)` (`∅` denotes a missing value).
+
+All quantifiers are greedy, consuming as much input as they can.
+
+### Terminals
+
+```text
+// Terminals
+ident   -> /([A-Za-z_\.]\w*)/;
+str     -> /"((?:[^"\\]|\\.)*)"/;
+int     -> /(\d+)/;
+re      -> /\/((?:[^\/\\]|\\.)*)\//;
+.wrapRE -> /\s*()\s*/;
+```
+
+There is no formal distinction between terminals and non-terminals. They're just
+a bunch of recurring regexps.
+
+#### .wrapRE
+
+`.wrapRE` is a special production. If it exists, it must hold a single regexp
+term with a `()` somewhere inside it. This will be used as a substiution for
+every other regexp that appears in the grammar. The sterotypical usage is as in
+the XBNF grammar itself, where it is used to tweak all other regexps so that
+they skip all whitespace (outside strings and regexps, that is).
+
+[1]: https://github.com/google/re2/wiki/Syntax
