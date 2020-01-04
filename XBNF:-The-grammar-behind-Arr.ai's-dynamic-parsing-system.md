@@ -1,3 +1,5 @@
+# XBNF: A very powerful parser language
+
 Arr.ai supports dynamic runtime parsing, coined XBNF (eXtreme BNF). This allows
 grammars to be entered into Arr.ai and used to create data structures via
 sugared syntax. If that doesn't make much sense, here's an example. The
@@ -54,7 +56,7 @@ re      -> /\/((?:[^\/\\]|\\.)*)\//;
 ```
 
 Of course, it might help to understand the constructs in order to be able to
-read this grammar to begin with.
+read this grammar to being with.
 
 ## Syntax rules
 
@@ -66,8 +68,9 @@ stmt    -> comment | prod;
 comment -> /(\/\/.*$|(?s:\/\*(?:[^*]|\*+[^*\/])\*\/))/;
 ```
 
-A grammar comprises a collection of statements, each of which can be a comment
-or a production.
+A production defines a term that can be referred to from other parts of a
+grammar. There is no root production in a grammar. Any production can be used to
+parse some content.
 
 A comment can be either a single line comment:
 
@@ -90,9 +93,8 @@ Delimited comments cannot be nested.
 prod    -> ident "->" term+ ";";
 ```
 
-A production defines a term that can be referred to from other parts of a
-grammar. There is no root production in a grammar. Any production can be used to
-parse some content.
+A production defines a term that can be referred to by. Any production can be
+used to parse some content.
 
 ### term
 
@@ -130,7 +132,17 @@ The only material difference is that, in the conventional form, every term
 belongs to a production and can therefore be parsed independently. This isn't an
 issue in practice, since you rarely want to parse from, say, `mul` down in the
 epxression grammar example. You can always start at `expr` and still recognise
-multiplicative expressions.
+multiplicative expressions. Also, in the event that you do need to refer into
+the stack, it's relatively straightforward to break it somewhere in the middle:
+
+```text
+expr   -> expr:"+"
+        ^ expr:"*"
+unary: -> "-"? unary
+        ^ /\d+/ | "(" expr ")";
+```
+
+And ultimately the conventional form is still avilable in XBNF.
 
 #### Choice: `a | b`
 
@@ -212,6 +224,7 @@ All quantifiers are greedy, consuming as much input as they can.
 
 ```text
 // Terminals
+
 ident   -> /([A-Za-z_\.]\w*)/;
 str     -> /"((?:[^"\\]|\\.)*)"/;
 int     -> /(\d+)/;
