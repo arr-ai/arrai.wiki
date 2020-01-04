@@ -90,8 +90,9 @@ Delimited comments cannot be nested.
 prod    -> ident "->" term+ ";";
 ```
 
-A production defines a term that can be referred to by. Any production can be
-used to parse some content.
+A production defines a term that can be referred to from other parts of a
+grammar. There is no root production in a grammar. Any production can be used to
+parse some content.
 
 ### term
 
