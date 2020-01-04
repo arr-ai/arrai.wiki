@@ -54,7 +54,7 @@ re      -> /\/((?:[^\/\\]|\\.)*)\//;
 ```
 
 Of course, it might help to understand the constructs in order to be able to
-read this grammar to being with.
+read this grammar to begin with.
 
 ## Syntax rules
 
