@@ -1,4 +1,4 @@
-# XBNF: An eXtremely powerful parsing language
+# XBNF: The eXtremely powerful grammar behind Arr.ai's dynamic parsing system
 
 Arr.ai supports dynamic runtime parsing, coined XBNF (eXtreme BNF). This allows
 grammars to be entered into Arr.ai and used to create data structures via
@@ -25,7 +25,9 @@ syntax:
 ```
 
 The purpose of this document is not to explain how the above works. It will
-instead focus on introducing XBNF syntax.
+instead focus on introducing XBNF syntax. One it makes a little sense, go
+to the bottom of the page for a sample XML grammar that can parse the above
+XML snippet.
 
 ## Grammar
 
@@ -34,24 +36,26 @@ XBNF is self-hosting:
 ```text
 // Non-terminals
 grammar -> stmt+;
-stmt    -> comment | prod;
-comment -> /{//.*$|(?s:/\*(?:[^*]|\*+[^*/])\*/)};
-prod    -> ident "->" term+ ";";
-term    -> term:"^"
-         ^ term:"|"
+stmt    -> COMMENT | prod;
+prod    -> IDENT "->" term+ ";";
+term    -> term:op="^"
+         ^ term:op="|"
          ^ term+
-         ^ ("<" ident ">")? term
-         ^ atom quant?;
-atom    -> ident | str | re | "(" term ")";
-quant   -> /{[?*+]}
-         | "{" int? "," int? "}"
-         | /{<:|:>?} "!"? atom "!"?;
+         ^ named quant*;
+quant   -> op=/{[?*+]}
+         | "{" min=INT? "," max=INT? "}"
+         | op=/{<:|:>?} lbang="!"? named rbang="!"?;
+named   -> (IDENT op="=")? atom;
+atom    -> IDENT | STR | RE | "(" term ")" | "(" ")";
 
 // Terminals
-ident   -> /{[A-Za-z_\.]\w*};
-str     -> /{"((?:\\.|[^\\"])*)"};
-int     -> /{\d+};
-re      -> /{/{((?:\\.|[^\\\}])*)\}};
+IDENT   -> /{[A-Za-z_\.]\w*};
+STR     -> /{"((?:\\.|[^\\"])*)"};
+INT     -> /{\d+};
+RE      -> /{/{((?:\\.|[^\\\}])*)\}};
+COMMENT -> /{//.*$|(?s:/\*(?:[^*]|\*+[^*/])\*/)};
+
+// Special
 .wrapRE -> /{\s*()\s*};
 ```
 [source](https://github.com/arr-ai/arrai/blob/30996507a5f6da043b1c0721a5cc5f8073ec61ce/grammar/bootstrap/grammar.go#L34-L54)
@@ -65,8 +69,8 @@ read this grammar to being with.
 
 ```text
 grammar -> stmt+;
-stmt    -> comment | prod;
-comment -> /{//.*$|(?s:/\*(?:[^*]|\*+[^*/])\*/)};
+stmt    -> COMMENT | prod;
+COMMENT -> /{//.*$|(?s:/\*(?:[^*]|\*+[^*/])\*/)};
 ```
 
 A production defines a term that can be referred to from other parts of a
@@ -100,11 +104,11 @@ used to parse some content.
 ### term
 
 ```text
-term    -> term:"^"
-         ^ term:"|"
+term    -> term:op="^"
+         ^ term:op="|"
          ^ term+
-         ^ ("<" ident ">")? term
-         ^ atom quant?;
+         ^ named quant*;
+named   -> (IDENT op="=")? atom;
 ```
 
 A term defines a set of patterns that describe the structure of some language.
@@ -166,12 +170,14 @@ terms work are outside the scope of this document.
 ### Atoms and quantifiers
 
 ```text
-// Non-terminals
-         ^ atom quant?;
-atom    -> ident | str | re | "(" term ")";
-quant   -> /{[?*+]}
-         | "{" int? "," int? "}"
-         | /{<:|:>?} "!"? atom "!"?;
+         ^ named quant*;
+quant   -> op=/{[?*+]}
+         | "{" min=INT? "," max=INT? "}"
+         | op=/{<:|:>?} lbang="!"? named rbang="!"?;
+named   -> (IDENT op="=")? atom;
+atom    -> IDENT | STR | RE | "(" term ")" | "(" ")";
+
+
 ```
 
 #### Identifier: `foo`
@@ -243,22 +249,44 @@ All delimited quantifiers are greedy, consuming as much input as they can.
 ### Terminals
 
 ```text
-ident   -> /{[A-Za-z_\.]\w*};
-str     -> /{"((?:\\.|[^\\"])*)"};
-int     -> /{\d+};
-re      -> /{/{((?:\\.|[^\\\}])*)\}};
-.wrapRE -> /{\s*()\s*};
+IDENT   -> /{[A-Za-z_\.]\w*};
+STR     -> /{"((?:\\.|[^\\"])*)"};
+INT     -> /{\d+};
+RE      -> /{/{((?:\\.|[^\\\}])*)\}};
+COMMENT -> /{//.*$|(?s:/\*(?:[^*]|\*+[^*/])\*/)};
 ```
 
 There is no formal distinction between terminals and non-terminals. They're just
-a bunch of recurring regexps.
+a bunch of recurring regexps with a convention of being written in all
+uppercase.
+
+### Special production
+
+The following isn't a real production. It's a way to globally alter the parser's
+behaviour.
 
 #### .wrapRE
+
+```
+.wrapRE -> /{\s*()\s*};
+```
 
 `.wrapRE` is a special production. If it exists, it must hold a single regexp
 term with a `()` somewhere inside it. This will be used as a substiution for
 every other regexp that appears in the grammar. The sterotypical usage is as in
 the XBNF grammar itself, where it is used to tweak all other regexps so that
 they skip all whitespace (outside strings and regexps, that is).
+
+## Samples
+
+### XML
+
+The following is very simplified version of the XML grammar expressed in XBNF:
+
+```text
+xml  -> "<" NAME attr* ">" xml* "</" NAME ">" | CDATA=/{[^<]*};
+attr -> NAME "=" value=/{"[^"]*"};
+NAME -> /{[A-Za-z_:][-A-Za-z0-9._:]}
+```
 
 [1]: https://github.com/google/re2/wiki/Syntax
