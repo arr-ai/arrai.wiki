@@ -1,4 +1,4 @@
-# XBNF: A very powerful parser language
+# XBNF: An eXtremely powerful parsing language
 
 Arr.ai supports dynamic runtime parsing, coined XBNF (eXtreme BNF). This allows
 grammars to be entered into Arr.ai and used to create data structures via
