@@ -88,7 +88,7 @@ or a delimited comment:
 
 Delimited comments cannot be nested.
 
-### prod
+### prod: `a -> b c`
 
 ```text
 prod    -> ident "->" term+ ";";
