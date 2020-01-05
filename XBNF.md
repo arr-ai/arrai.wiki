@@ -201,14 +201,16 @@ A parenthesised expression is useful for grouping terms in a way that
 precedence doesn't naturally follow, e.g.: , e.g. `("A" | "B") "C"`. With
 parentheses, this matches AC and BC. Without them, it would match A and BC.
 
-#### Repeat quantifiers: `a?` `a*` `a+` `a{2, 4}`
+#### Optional: `annotation?`
 
-Repeat quantifiers matching repeated sequences:
+Optional quantifiers match zero or once instance of the associated term. E.g.: `"A"?` matches the empty string or A.
 
-1. `a?` matches zero or one repetitions of `a`. E.g., `"A"?` matches the empty
-   string or A.
-2. `a*` matches zero or more repetitions of `a`. E.g., `"A"*` matches the emptr
-   string, A, AA, AAA, ...
+#### Repetition: `a*` `a+` `a{2, 4}`
+
+Repetition quantifiers match repeated sequences:
+
+2. `a*` matches zero or more repetitions of `a`. E.g., `"A"*` matches the empty
+   string or A, AA, AAA, ...
 3. `a+` matches one or more repetitions of `a`. E.g., `"A"+` matches A, AA, AAA,
    ...
 4. `"A"{m,n}` matches a sequence of between m and n A's, inclusive. E.g.,
@@ -216,15 +218,17 @@ Repeat quantifiers matching repeated sequences:
 
 All repeat quantifiers are greedy, consuming as much input as they can.
 
-#### Delimited quanitifiers: `expr:","`
+#### Delimitation: `expr:","`
 
-Delimited quantifiers match repeated terms with a delimiter separating each.
+Delimitation quantifiers match repeated terms with a delimiter separating each
+one.
 
 1. `a:b` matches a sequence of `a` delimited by `b`. E.g., `"A":"+"` matches A,
    A+A, A+A+A, ...
-    - There is no left-to-right or right-to-left precedence defined for `a:b`The
-      output of parsing a delimited sequence is simply a flat list of `a`s and
-      `b`s., E.g.: `/{[a-z0-9]}:("="|"<")` will match `0 < x < 10`.
+    - There is no left-to-right or right-to-left precedence defined for `a:b`.
+      The output of parsing a delimited sequence is simply a flat list of `a`s
+      and `b`s., E.g.: `/{[a-z0-9]}:("="|"!="|"<="|"<"|">"|">=")` will match
+      `0<=x<10`.
     - This may be changed as follows:
         - `a:>b` triggers left-to-right precedence. `/{\d}:>"+"` will match
           `1+2+3+4` and output them as binary groups: `(((1+2)+3)+4)`.
