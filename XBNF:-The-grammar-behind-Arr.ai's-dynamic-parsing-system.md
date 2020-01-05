@@ -35,7 +35,7 @@ XBNF is self-hosting:
 // Non-terminals
 grammar -> stmt+;
 stmt    -> comment | prod;
-comment -> /(\/\/.*$|(?s:\/\*(?:[^*]|\*+[^*\/])\*\/))/;
+comment -> /{//.*$|(?s:/\*(?:[^*]|\*+[^*/])\*/)};
 prod    -> ident "->" term+ ";";
 term    -> term:"^"
          ^ term:"|"
@@ -43,17 +43,18 @@ term    -> term:"^"
          ^ ("<" ident ">")? term
          ^ atom quant?;
 atom    -> ident | str | re | "(" term ")";
-quant   -> /([?*+])/
+quant   -> /{[?*+]}
          | "{" int? "," int? "}"
-         | /(<:|:>?)/ "!"? atom "!"?;
+         | /{<:|:>?} "!"? atom "!"?;
 
 // Terminals
-ident   -> /([A-Za-z_\.]\w*)/;
-str     -> /"((?:[^"\\]|\\.)*)"/;
-int     -> /(\d+)/;
-re      -> /\/((?:[^\/\\]|\\.)*)\//;
-.wrapRE -> /\s*()\s*/;
+ident   -> /{[A-Za-z_\.]\w*};
+str     -> /{"((?:\\.|[^\\"])*)"};
+int     -> /{\d+};
+re      -> /{/{((?:\\.|[^\\\}])*)\}};
+.wrapRE -> /{\s*()\s*};
 ```
+[source](https://github.com/arr-ai/arrai/blob/30996507a5f6da043b1c0721a5cc5f8073ec61ce/grammar/bootstrap/grammar.go#L34-L54)
 
 Of course, it might help to understand the constructs in order to be able to
 read this grammar to being with.
@@ -65,7 +66,7 @@ read this grammar to being with.
 ```text
 grammar -> stmt+;
 stmt    -> comment | prod;
-comment -> /(\/\/.*$|(?s:\/\*(?:[^*]|\*+[^*\/])\*\/))/;
+comment -> /{//.*$|(?s:/\*(?:[^*]|\*+[^*/])\*/)};
 ```
 
 A production defines a term that can be referred to from other parts of a
@@ -117,15 +118,16 @@ lower precedence than later ones.
 In each part, any reference to the production's name is actually a reference to
 the next level down in the stack.
 
-Precedence towers are in fact a shorthand for multiple mutually referrential productions. E.g.: the following forms are roughly equivalent:
+Precedence towers are in fact a shorthand for multiple mutually referential
+productions. E.g.: the following forms are roughly equivalent:
 
 ```text
-// Conventional                  | // Precedence stack
-expr -> add;                     |
-add  -> mul:"+";                 | expr -> expr:"+"
-mul  -> neg:"*";                 |       ^ expr:"*"
-neg  -> "-"? atom;               |       ^ "-"? expr
-atom -> /\d+/ | "(" expr ")";    |       ^ /\d+/ | "(" expr ")";
+// Conventional                | // Precedence stack
+expr -> add;                   |
+add  -> mul:"+";               | expr -> expr:"+"
+mul  -> neg:"*";               |       ^ expr:"*"
+neg  -> "-"? atom;             |       ^ "-"? expr
+atom -> /{\d+} | "(" expr ")"; |       ^ /{\d+} | "(" expr ")";
 ```
 
 The only material difference is that, in the conventional form, every term
@@ -139,10 +141,10 @@ the stack, it's relatively straightforward to break it somewhere in the middle:
 expr   -> expr:"+"
         ^ expr:"*"
 unary: -> "-"? unary
-        ^ /\d+/ | "(" expr ")";
+        ^ \{\d+} | "(" expr ")";
 ```
 
-And ultimately the conventional form is still avilable in XBNF.
+And ultimately the conventional form is still available in XBNF.
 
 #### Choice: `a | b`
 
@@ -164,11 +166,12 @@ terms work are outside the scope of this document.
 ### Atoms and quantifiers
 
 ```text
+// Non-terminals
          ^ atom quant?;
-quant   -> /([?*+])/
-         | "{" int? "," int? "}"
-         | /(<:|:>?)/ "!"? atom "!"?;
 atom    -> ident | str | re | "(" term ")";
+quant   -> /{[?*+]}
+         | "{" int? "," int? "}"
+         | /{<:|:>?} "!"? atom "!"?;
 ```
 
 An atom is one of:
@@ -176,7 +179,7 @@ An atom is one of:
 - An identifier, e.g. `expr`, which refers to a production by name
 - A string, which matches an exact string, e.g. `"int"` or `"+"`
 - A regular expression, or regexp, which matches strings conforming to a
-  pattern, e.g.: `/([a-z]+)/`. [RE2 Syntax][1] describes the syntax for regular
+  pattern, e.g.: `/{[a-z]+}`. [RE2 Syntax][1] describes the syntax for regular
   expressions. In the XBNF context, a regexp must have exactly one capuring
   group, which will be used as the resulting term. This is an implementation
   restriction, and it might be relaxed later.
@@ -198,11 +201,12 @@ Quantifiers allow matching of repeated content:
    A+A, A+A+A, ...
     - There is no left-to-right or right-to-left precedence defined for `a:b`The
       output of parsing a delimited sequence is simply a flat list of `a`s and
-      `b`s., E.g.: `/([a-z0-9])/:("="|"<")` will match `0 < x < 10`.
+      `b`s., E.g.: `/{[a-z0-9]}:("="|"<")` will match `0 < x < 10`.
     - This may be changed as follows:
-        - `a:>b` triggers left-to-right precedence. `/(\d)/:>"+"` will match
-          `1+2+3+4` and output them as binary groups: (((1+2)+3)+4).
-        - `a<:b` triggers left-to-right precedence. `/(\d)/:>"**"` will match `x**y**z` and output (x**(y**z)).
+        - `a:>b` triggers left-to-right precedence. `/{\d}:>"+"` will match
+          `1+2+3+4` and output them as binary groups: `(((1+2)+3)+4)`.
+        - `a<:b` triggers left-to-right precedence. `/{\d}:>"**"` will match
+          `x**y**z` and output `(x**(y**z))`.
 6. The following variants of `a:b` are also defined:
     - `a:!b` allows the sequence to optionally start with `b`.
     - `a:b!` allows the sequence to optionally end with `b`.
@@ -223,13 +227,11 @@ All quantifiers are greedy, consuming as much input as they can.
 ### Terminals
 
 ```text
-// Terminals
-
-ident   -> /([A-Za-z_\.]\w*)/;
-str     -> /"((?:[^"\\]|\\.)*)"/;
-int     -> /(\d+)/;
-re      -> /\/((?:[^\/\\]|\\.)*)\//;
-.wrapRE -> /\s*()\s*/;
+ident   -> /{[A-Za-z_\.]\w*};
+str     -> /{"((?:\\.|[^\\"])*)"};
+int     -> /{\d+};
+re      -> /{/{((?:\\.|[^\\\}])*)\}};
+.wrapRE -> /{\s*()\s*};
 ```
 
 There is no formal distinction between terminals and non-terminals. They're just
