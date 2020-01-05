@@ -174,20 +174,29 @@ quant   -> /{[?*+]}
          | /{<:|:>?} "!"? atom "!"?;
 ```
 
-An atom is one of:
+#### Identifier: `foo`
 
-- An identifier, e.g. `expr`, which refers to a production by name
-- A string, which matches an exact string, e.g. `"int"` or `"+"`
-- A regular expression, or regexp, which matches strings conforming to a
-  pattern, e.g.: `/{[a-z]+}`. [RE2 Syntax][1] describes the syntax for regular
-  expressions. In the XBNF context, a regexp must have exactly one capuring
-  group, which will be used as the resulting term. This is an implementation
-  restriction, and it might be relaxed later.
-- A parenthesised expression. This is useful for grouping terms in a way that
-  precedence wouldn't naturally allow. E.g.: , e.g. `("A" | "B") "C"`. With
-  parentheses, this matches AC and BC. Without them, it would match A and BC.
+An identifier such as `expr` matches the production it names.
 
-Quantifiers allow matching of repeated content:
+#### String: `"struct"`
+
+A string matches an exact string, e.g. `"int"` or `"+"`.
+
+#### Regular expression: `/{[0-9]+}`
+
+A regular expression, or regexp, matches strings conforming to a
+pattern, e.g.: `/{[a-z]+}`. [RE2 Syntax][1] describes the syntax for regular
+expressions.
+
+#### Parentheses: `(a b c)`
+
+A parenthesised expression is useful for grouping terms in a way that
+precedence doesn't naturally follow, e.g.: , e.g. `("A" | "B") "C"`. With
+parentheses, this matches AC and BC. Without them, it would match A and BC.
+
+#### Repeat quantifiers: `a?` `a*` `a+` `a{2, 4}`
+
+Repeat quantifiers matching repeated sequences:
 
 1. `a?` matches zero or one repetitions of `a`. E.g., `"A"?` matches the empty
    string or A.
@@ -197,7 +206,14 @@ Quantifiers allow matching of repeated content:
    ...
 4. `"A"{m,n}` matches a sequence of between m and n A's, inclusive. E.g.,
    `"AB"{2, 3}` matches AB, ABAB and ABABAB.
-5. `a:b` matches a sequence of `a` delimited by `b`. E.g., `"A":"+"` matches A,
+
+All repeat quantifiers are greedy, consuming as much input as they can.
+
+#### Delimited quanitifiers: `expr:","`
+
+Delimited quantifiers match repeated terms with a delimiter separating each.
+
+1. `a:b` matches a sequence of `a` delimited by `b`. E.g., `"A":"+"` matches A,
    A+A, A+A+A, ...
     - There is no left-to-right or right-to-left precedence defined for `a:b`The
       output of parsing a delimited sequence is simply a flat list of `a`s and
@@ -207,7 +223,7 @@ Quantifiers allow matching of repeated content:
           `1+2+3+4` and output them as binary groups: `(((1+2)+3)+4)`.
         - `a<:b` triggers left-to-right precedence. `/{\d}:>"**"` will match
           `x**y**z` and output `(x**(y**z))`.
-6. The following variants of `a:b` are also defined:
+2. The following variants of `a:b` are also defined:
     - `a:!b` allows the sequence to optionally start with `b`.
     - `a:b!` allows the sequence to optionally end with `b`.
     - `a:!b!` allows the sequence to optionally start and/or end with `b`.
@@ -222,7 +238,7 @@ Quantifiers allow matching of repeated content:
       and will output `(A*A)*A`. It will also match `*A*A*A` and will output
       `(((∅*A)*A)*A)` (`∅` denotes a missing value).
 
-All quantifiers are greedy, consuming as much input as they can.
+All delimited quantifiers are greedy, consuming as much input as they can.
 
 ### Terminals
 
