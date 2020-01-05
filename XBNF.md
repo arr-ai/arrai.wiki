@@ -59,7 +59,7 @@ COMMENT -> /{//.*$|(?s:/\*(?:[^*]|\*+[^*/])\*/)};
 // Special
 .wrapRE -> /{\s*()\s*};
 ```
-[source](https://github.com/arr-ai/arrai/blob/30996507a5f6da043b1c0721a5cc5f8073ec61ce/grammar/bootstrap/grammar.go#L34-L54)
+[source](https://github.com/arr-ai/arrai/blob/9d0aece4a9dcce5a96d130a03ee8d2239a71ea7f/grammar/bootstrap/grammar.go#L34-L56)
 
 Of course, it might help to understand the constructs in order to be able to
 read this grammar to being with.
