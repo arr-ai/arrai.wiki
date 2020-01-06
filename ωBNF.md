@@ -1,9 +1,9 @@
 # ωBNF: The ultimate grammar behind Arr.ai's dynamic parsing system
 
-Arr.ai supports dynamic runtime parsing, using a grammar notation called ωBNF.
-This allows grammars to be entered into Arr.ai and used to create data
-structures via sugared syntax. If that doesn't make much sense, here's an
-example. The following snippet of code looks like XML:
+Arr.ai will soon sport a dynamic runtime parsing system based on a grammar
+notation called ωBNF. This allows grammars to be entered into Arr.ai and used to
+create data structures via sugared syntax. If that doesn't make much sense,
+here's an example. The following snippet of code looks like XML:
 
 ```xml
 {%xml:
