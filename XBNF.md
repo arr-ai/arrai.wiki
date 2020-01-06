@@ -51,7 +51,7 @@ atom    -> IDENT | STR | RE | "(" term ")" | "(" ")";
 
 // Terminals
 IDENT   -> /{[A-Za-z_\.]\w*};
-STR     -> /{"((?:\\.|[^\\"])*)"};
+STR     -> /{"(?:\\.|[^\\"])*"|'(?:\\.|[^\\'])*'|‵(?:‵‵|[^‵]*)‵};
 INT     -> /{\d+};
 RE      -> /{/{((?:\\.|[^\\\}])*)\}};
 COMMENT -> /{//.*$|(?s:/\*(?:[^*]|\*+[^*/])\*/)};
@@ -187,7 +187,14 @@ An identifier such as `expr` matches the production it names.
 
 #### String: `"struct"`
 
-A string matches an exact string, e.g. `"int"` or `"+"`.
+A string matches an exact string, e.g. `"int"` or `"+"`. String syntax is
+fairly close to Go string syntax:
+
+```go
+double qoutes: "abc"  // " must be escaped as \". Other escapes work as usual.
+single quotes: 'abc'  // ' must be escaped as \'. Other escapes work as usual.
+backquotes:    `abc`  // ` must be escaped as ``. Other escapes are not supported.
+```
 
 #### Regular expression: `/{[0-9]+}`
 
@@ -203,7 +210,8 @@ parentheses, this matches AC and BC. Without them, it would match A and BC.
 
 #### Optional: `annotation?`
 
-Optional quantifiers match zero or once instance of the associated term. E.g.: `"A"?` matches the empty string or A.
+Optional quantifiers match zero or once instance of the associated term. E.g.:
+`"A"?` matches the empty string or A.
 
 #### Repetition: `a*` `a+` `a{2, 4}`
 
@@ -255,7 +263,7 @@ All delimited quantifiers are greedy, consuming as much input as they can.
 
 ```text
 IDENT   -> /{[A-Za-z_\.]\w*};
-STR     -> /{"((?:\\.|[^\\"])*)"};
+STR     -> /{"(?:\\.|[^\\"])*"|'(?:\\.|[^\\'])*'|‵(?:‵‵|[^‵]*)‵};
 INT     -> /{\d+};
 RE      -> /{/{((?:\\.|[^\\\}])*)\}};
 COMMENT -> /{//.*$|(?s:/\*(?:[^*]|\*+[^*/])\*/)};
