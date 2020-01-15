@@ -161,6 +161,8 @@ here too we have sets that feel like types from other languages:
     - `e >> tve`: The sequence of values of `tve` evaluated with each item of sequence `e` as the target value. Preserves order.
         - For arrays, equivalent to `e => (:.@, @item: .@item -> tve)`
         - In the general case, equivalent to `e => (:.@, :.~@ -> tve)`
+    - `t :> tve`: The tuple of values of `tve` evaluated with each attribute of tuple `t` as the target value.
+        - Equivalent to `tuple(map(t) >> tve)`.
 - Join:
     - In the following expressions, `a` and `b` are relations with attributes `x`, `y` and `y`, `z`, respectively. In the general case, `x`, `y` and `z` represent the attributes unique to a, common to both, and unique to b, respectively. Any combination of these attributes may be the empty set.
     - The base case, `a <&> b`, evaluates to all `(:x, :y, :z)` such that `(:x, :y) <: a` and `(:y, :z) <: b`.
