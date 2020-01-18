@@ -1,4 +1,4 @@
-Below are some thoughts on syntax for referencing external packages.
+Below are some thoughts on syntax for referencing libraries.
 
 (In the following, `->` is a function body delimiter like Javascript's `=>`,
 not a transform operator as per current language syntax.)
