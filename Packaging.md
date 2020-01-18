@@ -7,8 +7,8 @@ not a transform operator as per current language syntax.)
 
 ```sh
 # Pack
-\x -> (:x)                          # Tuple (x: x)
-\t -> (:t.*, x: t.x+1)              # Tuple with all t attributes, but new x
+\x -> (:x)                          # Function returning tuple (x: x)
+\t -> (:t.*, x: t.x+1)              # Function returning tuple with all t attributes, but new x
 
 # Unpack
 \(:x) -> x                          # = \t -> t.x
