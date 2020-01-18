@@ -29,7 +29,7 @@ not a transform operator as per current language syntax.)
 
 //.math.sin(x)
 # Other ways to compute sin x...
-\//.=(:math) -> math.sin(x)     # Unpack math.
+\//.=(:math) -> math.sin(x)     # Unpack math from standard library.
 \//.math=(:*) -> sin(x)         # Unpack all from math.
 
 # After "//" (except "//."), "/" means "." until the first "." after the first "/".
