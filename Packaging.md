@@ -38,6 +38,6 @@ not a transform operator as per current language syntax.)
 //github.com/nlp/english.parse("The rain in spain falls mainly on the plain.")
 
 \primes = //oeis.org/A000040
-\sqprimes = primes => .**2
+\sq_primes = primes >> .**2
 ...
 ```
