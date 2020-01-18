@@ -3,6 +3,8 @@ Below are some thoughts on syntax for referencing libraries.
 (In the following, `->` is a function body delimiter like Javascript's `=>`,
 not a transform operator as per current language syntax.)
 
+#### Basic syntax refresher
+
 ```sh
 # Pack
 \x -> (:x)                          # Tuple (x: x)
@@ -12,6 +14,14 @@ not a transform operator as per current language syntax.)
 \(:x) -> x                          # = \t -> t.x
 \(:*) -> x + y                      # = \t -> t.x + t.y
 
+# Transform (t already bound)
+\t=(:x) -> x                        # = t.x
+\t=(:*) -> x + y                    # = t.x + t.y
+```
+
+#### Package referencing syntax
+
+```sh
 # "//" denotes a package reference.
 //.                                 # Standard library as tuple
 //.math                             # Standard math library as tuple
