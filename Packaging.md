@@ -7,16 +7,16 @@ not a transform operator as per current language syntax.)
 
 ```sh
 # Pack
-\x -> (:x)                          # Function returning tuple (x: x)
-\t -> (:t.*, x: t.x+1)              # Function returning tuple with all t attributes, but new x
+\x -> (:x)              # Function returning tuple (x: x)
+\t -> (:t.*, x: t.x+1)  # Function returning tuple with all t attributes, but new x
 
 # Unpack
-\(:x) -> x                          # = \t -> t.x
-\(:*) -> x + y                      # = \t -> t.x + t.y
+\(:x) -> x              # = \t -> t.x
+\(:*) -> x + y          # = \t -> t.x + t.y
 
 # Transform (t already bound)
-\t=(:x) -> x                        # = t.x
-\t=(:*) -> x + y                    # = t.x + t.y
+\t=(:x) -> x            # = t.x
+\t=(:*) -> x + y        # = t.x + t.y
 ```
 
 #### Package referencing syntax
