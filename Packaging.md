@@ -36,4 +36,8 @@ not a transform operator as per current language syntax.)
 # After "//" (except "//."), "/" means "." until the first "." after the first "/".
 # This allows package paths to be used as follows:
 //github.com/nlp/english.parse("The rain in spain falls mainly on the plain.")
+
+\primes = //oeis.org/search?q=id:A000040&fmt=text
+\sqprimes = primes => .**2
+...
 ```
