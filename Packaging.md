@@ -36,9 +36,22 @@ not a transform operator as per current language syntax.)
 
 # After "//" (except "//."), "/" means "." until the first "." after the first "/".
 # This allows package paths to be used as follows:
-//github.com/nlp/english.parse("The rain in spain falls mainly on the plain.")
+//github.com/nlp/languages.english.parse("The rain in spain falls mainly on the plain.")
 
 \primes = //oeis.org/A000040
 \sq_primes = primes >> .**2
 ...
+```
+
+Handling for `//github.com` and `//oeis.org` would be quite different. They could
+perhaps be implemented through the macro system as shorthand for more explicit
+constructs, like:
+
+```sh
+# //github.com/nlp/languages.english.parse(...)
+//.fs("https://github.com/nlp/languages").english.parse(...)
+
+\oeis = //.fs("https://github.com/oeis/arrai")
+\raw = //.fs("https://oeis.org/search?q=id:A000040&fmt=text") ->
+    oeis.parse(raw).STU
 ```
