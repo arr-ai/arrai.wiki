@@ -23,14 +23,15 @@ not a transform operator as per current language syntax.)
 
 ```sh
 # "//" denotes a package reference.
-//.                             # Standard library as tuple
-//.math                         # Standard math library as tuple
-//.math.sin                     # Standard math library sin function
+//.                                     # Standard library as tuple
+//.math                                 # Standard math library as tuple
+//.math.sin                             # Standard math library sin function
 
 //.math.sin(x)
 # Other ways to compute sin x...
-\//.=(:math) -> math.sin(x)     # Unpack math from standard library.
-\//.math=(:*) -> sin(x)         # Unpack all from math.
+\//.=(:math) -> math.sin(x)             # Unpack math from standard library.
+\//.math=(:sin) -> sin(x)               # Unpack sin from math.
+\//.math=(:*) -> sin(x)**2 + cos(x)**2  # Unpack everything from math.
 
 # After "//" (except "//."), "/" means "." until the first "." after the first "/".
 # This allows package paths to be used as follows:
