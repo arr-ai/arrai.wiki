@@ -37,7 +37,7 @@ not a transform operator as per current language syntax.)
 # This allows package paths to be used as follows:
 //github.com/nlp/english.parse("The rain in spain falls mainly on the plain.")
 
-\primes = //oeis.org/search?q=id:A000040&fmt=text
+\primes = //oeis.org/A000040
 \sqprimes = primes => .**2
 ...
 ```
