@@ -101,7 +101,7 @@ here too we have sets that feel like types from other languages:
 - Regexes are functions that take strings and return relations, e.g.:
 
   ```
-  /(['"])(\w+)\1/("The 'dog' barked at \"John\".") = [
+  /{(['"])(\w+)\1}("The 'dog' barked at \"John\".") = [
     |match, submatch, index, text       |
     +-----+---------+------+------------+
     |0    , 0       , 4    , "'dog'"    |
