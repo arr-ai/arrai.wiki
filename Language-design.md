@@ -101,16 +101,16 @@ here too we have sets that feel like types from other languages:
 - Regexes are functions that take strings and return relations, e.g.:
 
   ```
-  /{(['"])(\w+)\1}("The 'dog' barked at \"John\".") = [
+  /{(['"])(\w+)\1}("The 'dog' barked at \"John\".") = {
     |match, submatch, index, text       |
-    +-----+---------+------+------------+
-    |0    , 0       , 4    , "'dog'"    |
-    |0    , 1       , 4    , "'"        |
-    |0    , 2       , 5    , "dog"      |
-    |1    , 0       , 4    , "\"John\"" |
-    |1    , 1       , 4    , "\""       |
-    |1    , 2       , 5    , "John"     |
-  ]
+  /*+-----+---------+------+------------+*/
+    (0    , 0       , 4    , "'dog'"    ),
+    (0    , 1       , 4    , "'"        ),
+    (0    , 2       , 5    , "dog"      ),
+    (1    , 0       , 4    , "\"John\"" ),
+    (1    , 1       , 4    , "\""       ),
+    (1    , 2       , 5    , "John"     ),
+  }
   ```
 
 ### Expressions
