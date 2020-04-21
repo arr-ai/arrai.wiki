@@ -58,4 +58,4 @@ TODO
 
 ## translate
 
-TODO
+Contains helper functions to interpret external encodings such as YAML as arr.ai values.
