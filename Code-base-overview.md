@@ -42,6 +42,8 @@ An important principle is that there are only three types of values in arr.ai, n
 ```
 $ arrai e '[97, 98, 99] => (:.@, @char: .@item)'
 abc
+$ arrai e '([97, 98, 99] => (:.@, @char: .@item)) = "abc"'
+{()}  # = true
 ```
 
 Though work remains to catch all edge cases.
