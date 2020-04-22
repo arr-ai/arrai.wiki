@@ -49,12 +49,12 @@ This feature was the original motivation for arr.ai, but it is not relevant to o
 
 ## syntax
 
-- `parse.go` implements the arr.ai language parser. `parse*.go` factor out the more complex elements.
-- `compile.go` transforms ASTs produced by `parse.go` into `rel.Expr` trees ready to evaluate. `compile*.go` factor out the more complex elements.
+- `parse.go` implements the arr.ai language parser. `parse_*.go` factor out the more complex elements.
+- `compile.go` transforms ASTs produced by `parse.go` into `rel.Expr` trees ready to evaluate. `compile_*.go` factor out the more complex elements.
 
 ## module
 
-TODO
+`module.go` defines the `Module` interface which is supposed to import modules locally or from the internet. `gomodule.go` is an implementation of `Module` which leverages [Go Modules](https://blog.golang.org/using-go-modules) strategy.
 
 ## translate
 
