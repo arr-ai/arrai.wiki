@@ -208,4 +208,8 @@ expr
     └── 23‣"}"
 ```
 
+`""` = `[]` = `{}`
+They are just different representations of the same value - the empty set.
+Also note that dictionaries, `{1: 2, 10: 11}` are also sets, and the empty dictionary, `{}`, is the empty set.
+So there's no question about whether `{}` means the empty set or the empty dictionary. There is no difference.
 
