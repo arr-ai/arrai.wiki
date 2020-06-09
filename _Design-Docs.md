@@ -1,1 +1,0 @@
-These pages describe the design of features in Arrai.
