@@ -1,4 +1,4 @@
 <strong>Design Docs</strong>
 <ul>
-  <li>Macros</li>
+  <li class="Box-row">Macros</li>
 </ul>
